@@ -1,0 +1,16 @@
+name: Tell the website about a new release
+on:
+  release:
+    types: [published, edited, deleted, released, prereleased]
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask the website repo to refresh its feed now
+        run: |
+          curl -fsS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.SITE_TOKEN }}" \
+            https://api.github.com/repos/SA4C2589/SA4CWEBVIEW/dispatches \
+            -d '{"event_type":"release-updated"}'
