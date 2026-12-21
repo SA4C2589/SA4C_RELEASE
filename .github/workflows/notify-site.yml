@@ -8,9 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ask the website repo to refresh its feed now
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
         run: |
-          curl -fsS -X POST \
+          if [ -z "$SITE_TOKEN" ]; then
+            echo "::error::Missing repository secret SITE_TOKEN. Add it under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+          curl --fail-with-body --retry 3 -fsS -X POST \
             -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${{ secrets.SITE_TOKEN }}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -H "Authorization: Bearer $SITE_TOKEN" \
             https://api.github.com/repos/SA4C2589/SA4CWEBVIEW/dispatches \
             -d '{"event_type":"release-updated"}'
