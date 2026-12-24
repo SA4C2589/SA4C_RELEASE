@@ -1,8 +1,11 @@
 name: Tell the website about a new release
 on:
   release:
-    types: [published, edited, deleted, released, prereleased]
+    types: [published, edited, deleted, unpublished]
 permissions: {}
+concurrency:
+  group: notify-site
+  cancel-in-progress: true
 jobs:
   ping:
     runs-on: ubuntu-latest
